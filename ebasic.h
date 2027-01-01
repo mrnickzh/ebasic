@@ -21,11 +21,19 @@ typedef struct {
 
 int eb_ctod(char c);
 
+char eb_ctol(char c);
+
 /* PARSER FUNCTIONS */
 
 size_t eb_parse_int(char* src, size_t srclen, int* var);
 
 size_t eb_parse_dir(char* src, size_t srclen, char* dir);
+
+size_t eb_parse_str(char* src, size_t srclen, char* str);
+
+size_t eb_parse_op(char* src, size_t srclen, char* op);
+
+size_t eb_parse_value(char* src, size_t srclen, eb_Value_t *value);
 
 size_t eb_parse_args(char* src, size_t srclen, eb_Value_t *args);
 
@@ -156,7 +164,7 @@ size_t eb_parse_op(char* src, size_t srclen, char* op) {
         char ch = src[symread];
         // printf("%d %d\n", digit, symread);
         if (ch == ' ') { symread++; continue; }
-        if (ch == '+' || ch == '-' || ch == '/' || ch == '*') { *op = ch; symread++; break; }
+        else if (ch == '+' || ch == '-' || ch == '/' || ch == '*') { *op = ch; symread++; break; }
 		else {
 			/* syntax error */
 			printf("syntax error!\n");
@@ -174,9 +182,9 @@ size_t eb_parse_value(char* src, size_t srclen, eb_Value_t *value) {
     while ((symread < srclen) && (src[symread] != '\0')) {
         char ch = src[symread];
 		if (ch == '"') { symread += eb_parse_str(src + symread, srclen - symread, value->val.str); value->tag = EB_STR_TYPE; break; }
-		if (eb_ctod(ch) != -1) { symread += eb_parse_int(src + symread, srclen - symread, &(value->val.num)); value->tag = EB_NUM_TYPE; break; }
-		if (ch == '-') { symread++; symread += eb_parse_int(src + symread, srclen - symread, &(value->val.num)); value->tag = EB_NUM_TYPE; value->val.num = value->val.num * -1; break; }
-		if (eb_ctol(ch) != -1) {
+		else if (eb_ctod(ch) != -1) { symread += eb_parse_int(src + symread, srclen - symread, &(value->val.num)); value->tag = EB_NUM_TYPE; break; }
+		else if (ch == '-') { symread++; symread += eb_parse_int(src + symread, srclen - symread, &(value->val.num)); value->tag = EB_NUM_TYPE; value->val.num = value->val.num * -1; break; }
+		else if (eb_ctol(ch) != -1) {
 			char sub_dir[16];
 			eb_Value_t sub_args[8];
 			symread += eb_parse_dir(src + symread, srclen - symread, sub_dir);
@@ -184,14 +192,14 @@ size_t eb_parse_value(char* src, size_t srclen, eb_Value_t *value) {
 			// get func from table here
 			break;
 		}
-		if (ch == '$') {
+		else if (ch == '$') {
 			char sub_dir[16];
 			symread++;
 			symread += eb_parse_dir(src + symread, srclen - symread, sub_dir);
 			// get var from table here
 			break;
 		}
-		if (src[symread] == '(') {
+		else if (src[symread] == '(') {
 			symread++;
 			eb_Value_t left_val;
 			eb_Value_t right_val;
@@ -246,9 +254,9 @@ size_t eb_parse_args(char* src, size_t srclen, eb_Value_t *args) {
     while ((symread < srclen) && (src[symread] != '\0')) {
         char ch = src[symread];
 		if (ch == ')') { symread++; break; }
-		if (ch == ',') { symread++; continue; }
+		else if (ch == ',') { symread++; continue; }
         // printf("%d %d\n", digit, symread);
-        if (ch == ' ') { symread++; continue; }
+		else if (ch == ' ') { symread++; continue; }
 		else {
 			eb_Value_t value;
 			symread += eb_parse_value(src + symread, srclen - symread, &value);

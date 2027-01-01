@@ -2,7 +2,7 @@
 
 ### WIP!
 
-![image](https://github.com/mrnickzh/ebasic/blob/main/image.png)
+![image](https://github.com/mrnickzh/ebasic/blob/main/ebasic_img.png)
 *will redraw manually later*
 
 Embeddable BASIC, or EBASIC for short is a simple interpreted language for embedding into various systems
