@@ -1,2 +1,2 @@
-10 TEST (((1 + 2) * 4))
-20 TEST2 (((8 / 2) * 4))
+10 PRINT ("X VALUE: ", $X, " LOL")
+20 PRINT ("X POW 3: ", POW($X, 3), " KEK")
